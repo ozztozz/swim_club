@@ -14,6 +14,8 @@ ALLOWED_HOSTS = ["*"]
 
 CSRF_TRUSTED_ORIGINS = [
     "https://*.sslip.io",
+    "https://*.duckdns.org",
+    "https://fkalpha.duckdns.org",
     "https://kulup.130-61-177-72.sslip.io",
     "https://kulupyonetim.130-61-177-72.sslip.io",
     "http://130.61.177.72",
