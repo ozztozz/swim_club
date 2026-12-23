@@ -24,7 +24,7 @@ CSRF_TRUSTED_ORIGINS = [
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "NAME": os.environ.get("SQLITE_DB_PATH", "/home/ozz1/database/alpha.sqlite3"),
     }
 }
 
