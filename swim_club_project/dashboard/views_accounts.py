@@ -55,17 +55,31 @@ def _get_teams_subscription_price(period=None):
             }
 
 
-def _get_financial_context(current_period, payment_records_total):
+def _get_financial_context(current_period):
+    year, month = map(int, current_period.split("-"))
+    month_start = date(year, month, 1)
+    next_month_start = date(year + 1, 1, 1) if month == 12 else date(year, month + 1, 1)
+
+    tz = timezone.get_current_timezone()
+    paid_start_dt = timezone.make_aware(datetime.combine(month_start, datetime.min.time()), tz)
+    paid_end_dt = timezone.make_aware(datetime.combine(next_month_start, datetime.min.time()), tz)
+
     total_income = (
-        payment_records_total.filter().aggregate(total=Sum("amount"))["total"] or 0
+        PaymentRecord.objects.filter(
+            status="paid",
+            paid_at__gte=paid_start_dt,
+            paid_at__lt=paid_end_dt,
+        ).aggregate(total=Sum("amount"))["total"]
+        or 0
     )
 
     # =========================================================
     # HARCAMALAR
     # =========================================================
     expense_totals = Expense.objects.filter(
-    period=current_period,
-    is_active=True,
+        expense_date__gte=month_start,
+        expense_date__lt=next_month_start,
+        is_active=True,
     ).aggregate(
         paid=Sum("amount", filter=Q(status="paid")),
         pending=Sum("amount", filter=Q(status="pending")),
@@ -212,7 +226,7 @@ def _get_admin_dashboard_context(period=None):
     context = {
         "current_period": current_period,
     }
-    context.update(_get_financial_context(current_period, payment_records_total))
+    context.update(_get_financial_context(current_period))
     context.update(_get_payment_counts(current_period, payment_records_total))
     context.update(_get_period_financial_summary())
     return context
