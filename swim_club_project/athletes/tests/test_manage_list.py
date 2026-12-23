@@ -6,7 +6,7 @@ from django.urls import reverse
 from athletes.models import Athlete
 
 
-class AthleteManageListInactiveFilterTests(TestCase):
+class AthleteManageListStatusTabsTests(TestCase):
     def setUp(self):
         User = get_user_model()
         self.admin = User.objects.create_superuser(
@@ -36,14 +36,14 @@ class AthleteManageListInactiveFilterTests(TestCase):
         self.client.force_login(self.admin)
         self.url = reverse('athlete-manage-list')
 
-    def test_page_renders_show_inactive_checkbox(self):
+    def test_page_renders_active_pasif_tabs_default_active(self):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'name="show_inactive"')
-        self.assertContains(response, 'Pasif sporcuları göster')
+        self.assertContains(response, 'name="status" value="active"')
+        self.assertContains(response, 'Aktif')
+        self.assertContains(response, 'Pasif')
 
-    def test_inactive_hidden_by_default_and_shown_when_checked(self):
-        # Varsayılan: 'Yuzucu' aramasında sadece aktif sporcu gelir
+    def test_default_active_shows_only_active_athletes(self):
         res_default = self.client.get(
             f'{self.url}?q=Yuzucu',
             HTTP_HX_REQUEST='true',
@@ -52,20 +52,12 @@ class AthleteManageListInactiveFilterTests(TestCase):
         self.assertContains(res_default, 'Aktif Yuzucu')
         self.assertNotContains(res_default, 'Pasif Yuzucu')
 
-        # show_inactive=1 ile pasif sporcu da gelir ve Pasif rozeti görünür
-        res_with_inactive = self.client.get(
-            f'{self.url}?q=Yuzucu&show_inactive=1',
+    def test_inactive_tab_shows_only_inactive_athletes(self):
+        res_inactive = self.client.get(
+            f'{self.url}?status=inactive',
             HTTP_HX_REQUEST='true',
         )
-        self.assertEqual(res_with_inactive.status_code, 200)
-        self.assertContains(res_with_inactive, 'Aktif Yuzucu')
-        self.assertContains(res_with_inactive, 'Pasif Yuzucu')
-        self.assertContains(res_with_inactive, 'ui-badge-danger">Pasif<')
-
-    def test_show_inactive_alone_triggers_list(self):
-        res = self.client.get(
-            f'{self.url}?show_inactive=1',
-            HTTP_HX_REQUEST='true',
-        )
-        self.assertEqual(res.status_code, 200)
-        self.assertContains(res, 'Pasif Yuzucu')
+        self.assertEqual(res_inactive.status_code, 200)
+        self.assertNotContains(res_inactive, 'Aktif Yuzucu')
+        self.assertContains(res_inactive, 'Pasif Yuzucu')
+        self.assertContains(res_inactive, 'ui-badge-danger">Pasif<')
