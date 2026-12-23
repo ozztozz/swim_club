@@ -25,7 +25,7 @@
 
         <section class="ui-section">
             <form hx-get="{% url 'athlete-manage-list' %}"
-                  hx-trigger="input changed delay:300ms from:find input, change from:find select, search from:find input"
+                  hx-trigger="input changed delay:300ms from:find input[type=search], change from:find select, change from:find input[type=checkbox], search from:find input[type=search]"
                   hx-target="#athlete-table"
                   hx-swap="outerHTML"
                   class="ui-modal-form">
@@ -49,6 +49,14 @@
                         <option value="{{ team.pk }}" {% if selected_team == team.pk|stringformat:"s" %}selected{% endif %}>{{ team.name }}</option>
                     {% endfor %}
                 </select>
+                <label style="display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--ui-text);cursor:pointer;padding:4px 2px;user-select:none;">
+                    <input type="checkbox"
+                           name="show_inactive"
+                           value="1"
+                           {% if show_inactive %}checked{% endif %}
+                           style="width:16px;height:16px;accent-color:var(--ui-primary, #0284c7);cursor:pointer;">
+                    <span>Pasif sporcuları göster</span>
+                </label>
             </form>
             {% include "athlete/partials/athlete_table.html" %}
         </section>

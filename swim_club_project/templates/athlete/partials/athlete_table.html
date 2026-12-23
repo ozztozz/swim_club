@@ -1,6 +1,6 @@
 <div id="athlete-table" class="ui-card ui-scroll-list">
     {% for athlete in athletes %}
-        <a href="{% url 'athlete-manage-detail' athlete.pk %}" class="ui-list-item">
+        <a href="{% url 'athlete-manage-detail' athlete.pk %}" class="ui-list-item"{% if not athlete.is_active %} style="opacity:.65"{% endif %}>
             <div class="ui-list-content">
                 <p class="ui-list-title">{{ athlete.get_full_name }}</p>
                 <p class="ui-list-subtitle">
@@ -10,7 +10,9 @@
                 </p>
             </div>
             <div class="ui-list-end">
-                {% if athlete.attendance_rate is None %}
+                {% if not athlete.is_active %}
+                    <span class="ui-badge ui-badge-danger">Pasif</span>
+                {% elif athlete.attendance_rate is None %}
                     <span class="ui-badge ui-badge-neutral">Kayıt yok</span>
                 {% elif athlete.attendance_rate >= 75 %}
                     <span class="ui-badge ui-badge-success">%{{ athlete.attendance_rate }}</span>

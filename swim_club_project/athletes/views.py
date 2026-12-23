@@ -66,11 +66,14 @@ def _athlete_context(request):
     team_id = request.GET.get('team', '').strip()
     if not team_id.isdigit():
         team_id = ''
+    show_inactive = request.GET.get('show_inactive') in ('1', 'true', 'on', 'yes')
     base = _athlete_queryset(request)
-    has_search = len(query) >= 3 or bool(team_id) or (request.user.is_coach and not query)
+    has_search = len(query) >= 3 or bool(team_id) or show_inactive or (request.user.is_coach and not query)
     athletes = base.none()
     if has_search:
         athletes = base
+        if not show_inactive:
+            athletes = athletes.filter(is_active=True)
         if team_id:
             athletes = athletes.filter(team_id=team_id)
         if query:
@@ -103,12 +106,13 @@ def _athlete_context(request):
         athlete.attendance_rate = (
             round(athlete.att_present * 100 / athlete.att_total) if athlete.att_total else None
         )
-    athletes.sort(key=lambda a: (a.attendance_rate is None, -(a.attendance_rate or 0)))
+    athletes.sort(key=lambda a: (not a.is_active, a.attendance_rate is None, -(a.attendance_rate or 0)))
     return {
         'athletes': athletes,
         'query': query,
         'teams': teams,
         'selected_team': team_id,
+        'show_inactive': show_inactive,
         'athlete_list_loaded': has_search,
     }
 
